@@ -76,7 +76,6 @@ private:
     struct{
         QState
             await,
-            //awaitForAutoPasses,
             singlePass,
             configuring,
             autoPass,

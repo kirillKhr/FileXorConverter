@@ -136,6 +136,8 @@ void MainWindow::setupUI(){
 
 MainWindow::~MainWindow()
 {
+    convertionWatcher.cancel();
+    convertionWatcher.waitForFinished();
     delete ui;
 }
 
