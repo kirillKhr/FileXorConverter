@@ -158,11 +158,11 @@ void MainWindow::convertNextFile(){
         qOverload<
             QPromise<bool>&,
             QString, QString,
-            quint64,
+            OperandType,
             FileXorConverting::DeleteFileCondition,
             FileXorConverting::FilesCollisionResolutionMode
         >
-        (FileXorConverting::convertFile<quint64>),
+        (FileXorConverting::convertFile<OperandType>),
         convertConfig.inputDir + "/" + nextFileName,
         convertConfig.outputDir + "/" + nextFileName,
         convertConfig.operand,
