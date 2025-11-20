@@ -16,7 +16,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     autoConvertionTimer.setSingleShot(true);
 
-    connect(&convertionWatcher, SIGNAL(finished()), this, SLOT(commitFileConvertionFinnished()));
+    connect(&convertionWatcher, SIGNAL(finished()), this, SLOT(commitFileConvertionFinished()));
+    connect(this, SIGNAL(passFinished()), this, SLOT(commitFileConvertionPassFinished()));
 
     connect(&states.await, SIGNAL(entered()), &autoConvertionTimer, SLOT(stop()));
 
@@ -132,6 +133,9 @@ void MainWindow::setupUI(){
 
     //time count label
     ui->timeRemainsBeforeAutoPassLabel->setTimerForTracking(&autoConvertionTimer);
+
+    //status bar
+    ui->statusbar->addPermanentWidget(&convertionStatusLabel);
 }
 
 MainWindow::~MainWindow()
@@ -143,13 +147,6 @@ MainWindow::~MainWindow()
 
 void MainWindow::convertNextFile(){
     if(condidatInputFileNames.isEmpty()){
-        ui->statusbar->showMessage(
-            QString("conversion completed: %1 out of %2 files where succesfully converted").
-            arg(convertedFilesCount).
-            arg(passFileCount),
-            6000
-        );
-
         emit passFinished();
         return;
     }
@@ -174,7 +171,7 @@ void MainWindow::convertNextFile(){
 
     convertionWatcher.setFuture(newConvertHndl);
 
-    ui->statusbar->showMessage(
+    convertionStatusLabel.setText(
         QString("converting file(%1/%2): ").
         arg(passFileCount - condidatInputFileNames.count()).
         arg(passFileCount) +
@@ -182,13 +179,8 @@ void MainWindow::convertNextFile(){
     );
 }
 
-void MainWindow::commitFileConvertionFinnished(){
+void MainWindow::commitFileConvertionFinished(){
     if(fileProcessingSM.configuration().contains(&states.cancelling)){
-        ui->statusbar->showMessage(
-            QString("conversion cancelled: %1 out of %2 files where succesfully converted").
-            arg(convertedFilesCount).
-            arg(passFileCount)
-        );
         emit passFinished();
         return;
     }
@@ -197,6 +189,25 @@ void MainWindow::commitFileConvertionFinnished(){
         convertedFilesCount++;
 
     convertNextFile();
+}
+
+void MainWindow::commitFileConvertionPassFinished(){
+    if(fileProcessingSM.configuration().contains(&states.cancelling))
+        ui->statusbar->showMessage(
+            tr("convertion cenceled"),
+            6000
+        );
+    else
+        ui->statusbar->showMessage(
+            tr("convertion completed"),
+            6000
+        );
+
+    convertionStatusLabel.setText(
+        QString("last conversion: %1 out of %2 files where succesfully converted").
+        arg(convertedFilesCount).
+        arg(passFileCount)
+    );
 }
 
 void MainWindow::prepareForPass(){

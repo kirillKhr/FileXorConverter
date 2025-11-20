@@ -10,8 +10,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTimer>
-//#include <QMap>
-//#include <QScopedPointer>
+#include <QLabel>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -37,9 +36,8 @@ private slots:
     void cacheConfiguration();
     void prepareForPass();
     void convertNextFile();
-    void commitFileConvertionFinnished();
-    //void cancelPass();
-    //void commitConvertionResult(bool isSuccess, QString inputFilePath);
+    void commitFileConvertionFinished();
+    void commitFileConvertionPassFinished();
 
 private:
     using OperandType = quint64;
@@ -99,6 +97,8 @@ private:
     qsizetype passFileCount = 0;
     qsizetype convertedFilesCount = 0;
     QStringList condidatInputFileNames;
+
+    QLabel convertionStatusLabel;
 
     Ui::MainWindow *ui;
 };
